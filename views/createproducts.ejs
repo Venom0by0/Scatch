@@ -7,7 +7,7 @@
         </div>
     <% } %>
 
-    <main class="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-10 bg-gradient-to-br from-zinc-50 to-brand-50/30 dark:from-zinc-950 dark:to-zinc-900 transition-colors duration-300">
+    <main class="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-10 bg-linear-to-br from-zinc-50 to-brand-50/30 dark:from-zinc-950 dark:to-zinc-900 transition-colors duration-300">
         <div class="max-w-6xl mx-auto flex flex-col lg:flex-row gap-8">
             <aside class="lg:w-56 shrink-0">
                 <div class="bg-white dark:bg-zinc-900 rounded-2xl shadow-soft border border-zinc-100 dark:border-zinc-800 p-5 sticky top-24 transition-colors duration-300">
@@ -40,11 +40,15 @@
                             <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4">Product Details</h3>
                             <div class="mb-5">
                                 <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Product Image</label>
-                                <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100/80 dark:hover:bg-zinc-800 hover:border-brand-300 dark:hover:border-brand-500 cursor-pointer transition-colors">
-                                    <i class="ri-image-add-line text-3xl text-zinc-400 dark:text-zinc-500 mb-2"></i>
-                                    <span class="text-sm text-zinc-500 dark:text-zinc-400">Click to upload image</span>
-                                    <input name="image" type="file" class="hidden" accept="image/*">
+                                <label id="image-drop-label" class="relative flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100/80 dark:hover:bg-zinc-800 hover:border-brand-300 dark:hover:border-brand-500 cursor-pointer transition-colors overflow-hidden">
+                                    <img id="image-preview" class="hidden absolute inset-0 w-full h-full object-contain bg-white dark:bg-zinc-900" alt="Selected preview">
+                                    <div id="image-placeholder" class="flex flex-col items-center justify-center">
+                                        <i class="ri-image-add-line text-3xl text-zinc-400 dark:text-zinc-500 mb-2"></i>
+                                        <span class="text-sm text-zinc-500 dark:text-zinc-400">Click to upload image</span>
+                                    </div>
+                                    <input id="image-input" name="image" type="file" class="hidden" accept="image/*">
                                 </label>
+                                <p id="image-filename" class="text-xs text-zinc-400 dark:text-zinc-500 mt-2 hidden"></p>
                             </div>
                             <div class="grid sm:grid-cols-2 gap-4">
                                 <input name="name" type="text" placeholder="Product Name"
@@ -69,7 +73,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md shadow-brand-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                        <button type="submit" class="px-8 py-3.5 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md shadow-brand-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
                             <i class="ri-add-line"></i>
                             Create New Product
                         </button>
@@ -78,5 +82,33 @@
             </div>
         </div>
     </main>
+
+    <script>
+        const imageInput = document.getElementById('image-input');
+        const imagePreview = document.getElementById('image-preview');
+        const imagePlaceholder = document.getElementById('image-placeholder');
+        const imageFilename = document.getElementById('image-filename');
+
+        imageInput.addEventListener('change', function () {
+            const file = imageInput.files && imageInput.files[0];
+            if (!file) {
+                imagePreview.classList.add('hidden');
+                imagePlaceholder.classList.remove('hidden');
+                imageFilename.classList.add('hidden');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                imagePreview.src = e.target.result;
+                imagePreview.classList.remove('hidden');
+                imagePlaceholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+
+            imageFilename.textContent = 'Selected: ' + file.name;
+            imageFilename.classList.remove('hidden');
+        });
+    </script>
 
     <%- include('./partials/footer') %>

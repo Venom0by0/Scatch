@@ -1,17 +1,55 @@
 <%- include('./partials/header') %>
 
-    <main class="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-10 flex items-center justify-center bg-gradient-to-br from-zinc-100 via-white to-brand-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-brand-950 transition-colors duration-300">
+    <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+        <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-red-500 text-white shadow-lg shadow-red-500/25 animate-pulse">
+            <i class="ri-error-warning-line text-lg"></i>
+            <span class="text-sm font-medium"><%= error[0] %></span>
+        </div>
+    <% } %>
+
+    <main class="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-10 flex items-center justify-center bg-linear-to-br from-zinc-100 via-white to-brand-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-brand-950 transition-colors duration-300">
         <div class="w-full max-w-md">
             <div class="text-center mb-8">
                 <span class="inline-flex w-14 h-14 rounded-2xl bg-brand-100 dark:bg-brand-500/20 items-center justify-center text-brand-600 dark:text-brand-400 mb-4">
                     <i class="ri-shield-user-line text-2xl"></i>
                 </span>
-                <h1 class="text-2xl font-bold text-zinc-900 dark:text-white">Admin Setup</h1>
-                <p class="text-zinc-500 dark:text-zinc-400 text-sm mt-2">Create the first admin account for Scatch</p>
+                <h1 class="text-2xl font-bold text-zinc-900 dark:text-white">Admin Access</h1>
+                <p class="text-zinc-500 dark:text-zinc-400 text-sm mt-2">Login to your admin account, or create the first one</p>
             </div>
 
             <div class="bg-white dark:bg-zinc-900 rounded-2xl shadow-card border border-zinc-100 dark:border-zinc-800 p-8 transition-colors duration-300">
-                <form action="/owners/create" method="post" class="space-y-4">
+
+                <!-- Tabs -->
+                <div class="grid grid-cols-2 gap-1 mb-6 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                    <button type="button" id="tab-login-btn"
+                        class="py-2.5 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm">
+                        Login
+                    </button>
+                    <button type="button" id="tab-create-btn"
+                        class="py-2.5 rounded-lg text-sm font-semibold transition-all text-zinc-500 dark:text-zinc-400">
+                        Create Admin
+                    </button>
+                </div>
+
+                <!-- Login form -->
+                <form id="tab-login" action="/owners/login" method="post" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Email</label>
+                        <input class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                            type="email" placeholder="admin@scatch.com" name="email">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Password</label>
+                        <input class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+                            type="password" placeholder="••••••••" name="password">
+                    </div>
+                    <button type="submit" class="w-full mt-2 px-6 py-3.5 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                        Login
+                    </button>
+                </form>
+
+                <!-- Create admin form -->
+                <form id="tab-create" action="/owners/create" method="post" class="space-y-4 hidden">
                     <div>
                         <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Full Name</label>
                         <input class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
@@ -27,15 +65,33 @@
                         <input class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
                             type="password" placeholder="••••••••" name="password">
                     </div>
-                    <button type="submit" class="w-full mt-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                    <p class="text-xs text-zinc-400 dark:text-zinc-500">This only works once — it's disabled automatically after your first admin account exists.</p>
+                    <button type="submit" class="w-full mt-2 px-6 py-3.5 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
                         Create Admin
                     </button>
                 </form>
-                <p class="text-xs text-zinc-400 dark:text-zinc-500 text-center mt-6">
-                    Already have products? Go to <a href="/owners/admin" class="text-brand-600 dark:text-brand-400 hover:underline font-medium">Admin Panel</a>
-                </p>
+
             </div>
         </div>
     </main>
+
+    <script>
+        const loginBtn = document.getElementById('tab-login-btn');
+        const createBtn = document.getElementById('tab-create-btn');
+        const loginForm = document.getElementById('tab-login');
+        const createForm = document.getElementById('tab-create');
+
+        function activate(activeBtn, inactiveBtn, showForm, hideForm) {
+            activeBtn.classList.add('bg-white', 'dark:bg-zinc-900', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-zinc-500', 'dark:text-zinc-400');
+            inactiveBtn.classList.remove('bg-white', 'dark:bg-zinc-900', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
+            inactiveBtn.classList.add('text-zinc-500', 'dark:text-zinc-400');
+            showForm.classList.remove('hidden');
+            hideForm.classList.add('hidden');
+        }
+
+        loginBtn.addEventListener('click', () => activate(loginBtn, createBtn, loginForm, createForm));
+        createBtn.addEventListener('click', () => activate(createBtn, loginBtn, createForm, loginForm));
+    </script>
 
     <%- include('./partials/footer') %>
