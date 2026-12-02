@@ -1,114 +1,141 @@
 <%- include('./partials/header') %>
+<% const inputCls = 'w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all';
+   const labelCls = 'block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5';
+   const colorCls = 'w-full h-12 p-1 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl cursor-pointer';
+   const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); }; %>
 
-    <% if(success && success.length > 0){ %>
-        <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-green-500 text-white shadow-lg shadow-green-500/25">
+    <% if (success && success.length > 0) { %>
+        <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-green-600 text-white shadow-lg">
             <i class="ri-checkbox-circle-line text-lg"></i>
             <span class="text-sm font-medium"><%= success[0] %></span>
         </div>
+    <% } else if (error && error.length > 0) { %>
+        <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-red-500 text-white shadow-lg">
+            <i class="ri-error-warning-line text-lg"></i>
+            <span class="text-sm font-medium"><%= error[0] %></span>
+        </div>
     <% } %>
 
-    <main class="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-10 bg-linear-to-br from-zinc-50 to-brand-50/30 dark:from-zinc-950 dark:to-zinc-900 transition-colors duration-300">
-        <div class="max-w-6xl mx-auto flex flex-col lg:flex-row gap-8">
-            <aside class="lg:w-56 shrink-0">
-                <div class="bg-white dark:bg-zinc-900 rounded-2xl shadow-soft border border-zinc-100 dark:border-zinc-800 p-5 sticky top-24 transition-colors duration-300">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4">Admin Panel</p>
-                    <nav class="flex flex-col gap-1">
-                        <a class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors" href="/shop">
-                            <i class="ri-store-2-line"></i> View Shop
-                        </a>
-                        <a class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300" href="/owners/admin">
-                            <i class="ri-add-box-line"></i> Create Product
-                        </a>
-                    </nav>
-                </div>
-            </aside>
+    <main class="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-10 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-8">
+                <h1 class="heading-font text-3xl font-bold text-zinc-900 dark:text-white">Add a product</h1>
+                <p class="text-zinc-500 dark:text-zinc-400 mt-1">It appears in the shop as soon as you save it.</p>
+            </div>
 
-            <div class="flex-1">
-                <div class="bg-white dark:bg-zinc-900 rounded-2xl shadow-card border border-zinc-100 dark:border-zinc-800 p-6 lg:p-10 transition-colors duration-300">
-                    <div class="flex items-center gap-3 mb-8">
-                        <span class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400">
-                            <i class="ri-gift-2-line text-2xl"></i>
-                        </span>
+            <form id="product-form" autocomplete="off" action="/products/create" method="post" enctype="multipart/form-data" class="grid lg:grid-cols-5 gap-8 items-start">
+                <div class="lg:col-span-3 bg-white dark:bg-zinc-900 rounded-2xl shadow-card border border-zinc-100 dark:border-zinc-800 p-6 lg:p-8 space-y-6">
+                    <div>
+                        <label class="<%= labelCls %>">Product image</label>
+                        <label class="relative flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 hover:border-brand-300 dark:hover:border-brand-500 cursor-pointer transition-colors">
+                            <i class="ri-image-add-line text-3xl text-zinc-400 mb-1"></i>
+                            <span id="image-label" class="text-sm text-zinc-500 dark:text-zinc-400">Click to upload (PNG or JPG, up to 2 MB)</span>
+                            <input id="image-input" name="image" type="file" class="hidden" accept="image/*" required>
+                        </label>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="<%= labelCls %>" for="f-name">Name</label>
+                            <input id="f-name" name="name" type="text" placeholder="Canvas high-tops" class="<%= inputCls %>" required>
+                        </div>
                         <div>
-                            <h2 class="text-2xl font-bold text-zinc-900 dark:text-white">Create New Product</h2>
-                            <p class="text-sm text-zinc-500 dark:text-zinc-400">Add a new item to your shop collection</p>
+                            <label class="<%= labelCls %>" for="f-category">Category</label>
+                            <select id="f-category" name="category" class="<%= inputCls %>">
+                                <% categories.forEach(function (c) { %>
+                                    <option value="<%= c %>"><%= cap(c) %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="<%= labelCls %>" for="f-price">Price (₹)</label>
+                            <input id="f-price" name="price" type="number" min="1" placeholder="1200" class="<%= inputCls %>" required>
+                        </div>
+                        <div>
+                            <label class="<%= labelCls %>" for="f-discount">Discount (%)</label>
+                            <input id="f-discount" name="discount" type="number" min="0" max="90" value="0" class="<%= inputCls %>">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="<%= labelCls %>" for="f-desc">Description</label>
+                            <textarea id="f-desc" name="description" rows="3" placeholder="Material, size, what makes it different" class="<%= inputCls %>"></textarea>
                         </div>
                     </div>
 
-                    <form autocomplete="off" action="/products/create" method="post" enctype="multipart/form-data" class="space-y-8">
-                        <div>
-                            <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-4">Product Details</h3>
-                            <div class="mb-5">
-                                <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Product Image</label>
-                                <label id="image-drop-label" class="relative flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100/80 dark:hover:bg-zinc-800 hover:border-brand-300 dark:hover:border-brand-500 cursor-pointer transition-colors overflow-hidden">
-                                    <img id="image-preview" class="hidden absolute inset-0 w-full h-full object-contain bg-white dark:bg-zinc-900" alt="Selected preview">
-                                    <div id="image-placeholder" class="flex flex-col items-center justify-center">
-                                        <i class="ri-image-add-line text-3xl text-zinc-400 dark:text-zinc-500 mb-2"></i>
-                                        <span class="text-sm text-zinc-500 dark:text-zinc-400">Click to upload image</span>
-                                    </div>
-                                    <input id="image-input" name="image" type="file" class="hidden" accept="image/*">
-                                </label>
-                                <p id="image-filename" class="text-xs text-zinc-400 dark:text-zinc-500 mt-2 hidden"></p>
+                    <div>
+                        <p class="<%= labelCls %>">Card colors</p>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div>
+                                <input id="f-bg" name="bgcolor" type="color" value="#dbeafe" class="<%= colorCls %>" aria-label="Background color">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">Background</p>
                             </div>
-                            <div class="grid sm:grid-cols-2 gap-4">
-                                <input name="name" type="text" placeholder="Product Name"
-                                    class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
-                                <input name="price" type="text" placeholder="Product Price (₹)"
-                                    class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
-                                <input name="discount" type="text" placeholder="Discount (%)"
-                                    class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all sm:col-span-2">
+                            <div>
+                                <input id="f-panel" name="panelcolor" type="color" value="#172554" class="<%= colorCls %>" aria-label="Panel color">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">Panel</p>
+                            </div>
+                            <div>
+                                <input id="f-text" name="textcolor" type="color" value="#ffffff" class="<%= colorCls %>" aria-label="Text color">
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">Text</p>
                             </div>
                         </div>
+                    </div>
 
-                        <div>
-                            <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">Panel Colors</h3>
-                            <p class="text-xs text-zinc-400 dark:text-zinc-500 mb-4">Use Tailwind color names, e.g. <code class="bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-700 dark:text-zinc-300">yellow-500</code>, <code class="bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-700 dark:text-zinc-300">red-500</code></p>
-                            <div class="grid sm:grid-cols-3 gap-4">
-                                <input name="bgcolor" type="text" placeholder="Background Color"
-                                    class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
-                                <input name="panelcolor" type="text" placeholder="Panel Color"
-                                    class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
-                                <input name="textcolor" type="text" placeholder="Text Color"
-                                    class="w-full px-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all">
-                            </div>
-                        </div>
-
-                        <button type="submit" class="px-8 py-3.5 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md shadow-brand-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-                            <i class="ri-add-line"></i>
-                            Create New Product
-                        </button>
-                    </form>
+                    <button type="submit" class="px-8 py-3.5 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md shadow-brand-500/25 hover:shadow-lg transition-all flex items-center gap-2">
+                        <i class="ri-add-line"></i> Save product
+                    </button>
                 </div>
-            </div>
+
+                <div class="lg:col-span-2 lg:sticky lg:top-24">
+                    <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-3">How it looks in the shop</p>
+                    <article class="rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 shadow-card max-w-sm">
+                        <div id="pv-bg" class="h-56 flex items-center justify-center" style="background-color:#dbeafe">
+                            <img id="pv-img" class="h-44 w-full object-contain hidden" alt="Preview">
+                            <i id="pv-icon" class="ri-footprint-line text-6xl text-white/60"></i>
+                        </div>
+                        <div id="pv-panel" class="flex items-center justify-between gap-3 px-5 py-4" style="background-color:#172554;color:#ffffff">
+                            <div class="min-w-0">
+                                <h3 id="pv-name" class="font-semibold truncate">Product name</h3>
+                                <p class="text-sm mt-0.5"><span id="pv-price">₹ 0</span></p>
+                            </div>
+                            <span class="w-10 h-10 flex items-center justify-center rounded-full bg-white text-zinc-800 shadow-md"><i class="ri-add-line text-lg"></i></span>
+                        </div>
+                    </article>
+                </div>
+            </form>
         </div>
     </main>
 
     <script>
-        const imageInput = document.getElementById('image-input');
-        const imagePreview = document.getElementById('image-preview');
-        const imagePlaceholder = document.getElementById('image-placeholder');
-        const imageFilename = document.getElementById('image-filename');
+        (function () {
+            var $ = function (id) { return document.getElementById(id); };
 
-        imageInput.addEventListener('change', function () {
-            const file = imageInput.files && imageInput.files[0];
-            if (!file) {
-                imagePreview.classList.add('hidden');
-                imagePlaceholder.classList.remove('hidden');
-                imageFilename.classList.add('hidden');
-                return;
+            function update() {
+                var price = Number($('f-price').value) || 0;
+                var discount = Math.min(Math.max(Number($('f-discount').value) || 0, 0), 90);
+                var final = Math.round(price * (100 - discount) / 100);
+                $('pv-name').textContent = $('f-name').value || 'Product name';
+                $('pv-price').textContent = '₹ ' + final.toLocaleString('en-IN');
+                $('pv-bg').style.backgroundColor = $('f-bg').value;
+                $('pv-panel').style.backgroundColor = $('f-panel').value;
+                $('pv-panel').style.color = $('f-text').value;
             }
 
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                imagePreview.src = e.target.result;
-                imagePreview.classList.remove('hidden');
-                imagePlaceholder.classList.add('hidden');
-            };
-            reader.readAsDataURL(file);
+            $('product-form').addEventListener('input', update);
 
-            imageFilename.textContent = 'Selected: ' + file.name;
-            imageFilename.classList.remove('hidden');
-        });
+            $('image-input').addEventListener('change', function () {
+                var file = this.files && this.files[0];
+                if (!file) return;
+                $('image-label').textContent = 'Selected: ' + file.name;
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('pv-img').src = e.target.result;
+                    $('pv-img').classList.remove('hidden');
+                    $('pv-icon').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            update();
+        })();
     </script>
 
     <%- include('./partials/footer') %>

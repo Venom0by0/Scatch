@@ -3,9 +3,8 @@ const userModel = require("../models/user-model");
 const { getAuthCookieOptions } = require("../utils/cookieOptions");
 
 module.exports = async function (req, res, next) {
-    // 1. Fix: req.cookies.token check sahi hai
     if (!req.cookies.token) {
-        req.flash("error", "you need to login first"); // Fix: 'rq' ko 'req' kiya
+        req.flash("error", "you need to login first");
         return res.redirect('/');
     }
 
@@ -20,6 +19,10 @@ module.exports = async function (req, res, next) {
         }
 
         req.user = user;
+        // used by the header to show the cart count badge
+        res.locals.cartCount = (user.cart || []).reduce(function (n, item) {
+            return n + (item.qty || 1);
+        }, 0);
         next();
     } catch (err) {
         res.clearCookie("token", getAuthCookieOptions());

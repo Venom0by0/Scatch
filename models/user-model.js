@@ -4,14 +4,21 @@ const usersSchema = mongoose.Schema({
     fullname: {
         type: String,
         minLength: 3,
-        trim:true,
+        trim: true,
     },
     email: String,
     password: String,
-    cart: {
-        type: Array,
-        default: [],
-    },
+    cart: [{
+        _id: false,
+        product: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'products',
+        },
+        qty: {
+            type: Number,
+            default: 1,
+        },
+    }],
     orders: {
         type: Array,
         default: [],
@@ -21,4 +28,4 @@ const usersSchema = mongoose.Schema({
 
 });
 
-module.exports = mongoose.model('users',usersSchema);
+module.exports = mongoose.model('users', usersSchema);

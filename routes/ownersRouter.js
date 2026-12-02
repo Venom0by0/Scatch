@@ -5,104 +5,114 @@ const jwt = require('jsonwebtoken');
 const requireDb = require('../middlewares/requireDb');
 const ownerIsLoggedIn = require('../middlewares/ownerIsLoggedIn');
 const ownersModel = require("../models/owners-models");
+const productModel = require("../models/product-models");
 const { getAuthCookieOptions } = require("../utils/cookieOptions");
 
-// Create the first admin account.
-// NOTE: no longer gated behind NODE_ENV === 'development' — it now works in
-// production too, but stays safe because it only succeeds while zero owners exist.
+function signOwnerToken(owner) {
+    return jwt.sign(
+        { email: owner.email, id: owner._id },
+        process.env.JWT_KEY,
+        { expiresIn: '7d' }
+    );
+}
+
+router.get('/login', function (req, res) {
+    res.render("owner-login", {
+        error: req.flash("error"),
+        success: req.flash("success"),
+        area: 'public',
+    });
+});
+
+// Anyone can open a seller account (the old "first admin only" limit is gone).
 router.post("/create", requireDb, async function (req, res) {
     try {
-        let owners = await ownersModel.find();
-        if (owners.length > 0) {
-            req.flash("error", "An admin account already exists. Please login instead.");
+        let { fullname, storename, email, password } = req.body;
+        fullname = (fullname || '').trim();
+        storename = (storename || '').trim();
+        email = (email || '').trim();
+
+        if (!fullname || !storename || !email || !password) {
+            req.flash("error", "Full name, store name, email and password are required.");
+            return res.redirect("/owners/login");
+        }
+        if (fullname.length < 3) {
+            req.flash("error", "Full name must be at least 3 characters.");
+            return res.redirect("/owners/login");
+        }
+        if (password.length < 6) {
+            req.flash("error", "Password must be at least 6 characters.");
             return res.redirect("/owners/login");
         }
 
-        let { fullname, email, password } = req.body;
-        if (!fullname || !email || !password) {
-            req.flash("error", "Full name, email and password are required.");
+        let existing = await ownersModel.findOne({ email });
+        if (existing) {
+            req.flash("error", "A seller account with this email already exists. Please login.");
             return res.redirect("/owners/login");
         }
 
-        bcrypt.genSalt(10, function (err, salt) {
-            if (err) {
-                req.flash("error", err.message);
-                return res.redirect("/owners/login");
-            }
-            bcrypt.hash(password, salt, async function (err, hash) {
-                if (err) {
-                    req.flash("error", err.message);
-                    return res.redirect("/owners/login");
-                }
-                try {
-                    let createdOwner = await ownersModel.create({
-                        fullname,
-                        email,
-                        password: hash,
-                        isadmin: true,
-                    });
-
-                    let token = jwt.sign(
-                        { email: createdOwner.email, id: createdOwner._id },
-                        process.env.JWT_KEY
-                    );
-                    res.cookie("ownerToken", token, getAuthCookieOptions());
-                    res.redirect("/owners/admin");
-                } catch (err) {
-                    req.flash("error", "Error creating owner: " + err.message);
-                    res.redirect("/owners/login");
-                }
-            });
+        let hash = await bcrypt.hash(password, 10);
+        let owner = await ownersModel.create({
+            fullname,
+            storename,
+            email,
+            password: hash,
+            isadmin: false,
         });
+
+        res.cookie("ownerToken", signOwnerToken(owner), getAuthCookieOptions());
+        req.flash("success", "Your seller account is ready. Add your first product.");
+        res.redirect("/owners/admin");
     } catch (err) {
-        req.flash("error", "Error creating owner: " + err.message);
+        req.flash("error", "Error creating account: " + err.message);
         res.redirect("/owners/login");
     }
 });
 
-// Real owner login — this route did not exist before.
 router.post("/login", requireDb, async function (req, res) {
     try {
         let { email, password } = req.body;
-        let owner = await ownersModel.findOne({ email });
+        let owner = await ownersModel.findOne({ email: (email || '').trim() });
 
-        if (!owner) {
+        if (!owner || !(await bcrypt.compare(password || '', owner.password))) {
             req.flash("error", "Email or password incorrect");
             return res.redirect("/owners/login");
         }
 
-        bcrypt.compare(password, owner.password, function (err, result) {
-            if (err) {
-                req.flash("error", err.message);
-                return res.redirect("/owners/login");
-            }
-            if (!result) {
-                req.flash("error", "Email or password incorrect");
-                return res.redirect("/owners/login");
-            }
-
-            let token = jwt.sign(
-                { email: owner.email, id: owner._id },
-                process.env.JWT_KEY
-            );
-            res.cookie("ownerToken", token, getAuthCookieOptions());
-            res.redirect("/owners/admin");
-        });
+        res.cookie("ownerToken", signOwnerToken(owner), getAuthCookieOptions());
+        res.redirect("/owners/admin");
     } catch (err) {
         req.flash("error", err.message);
         res.redirect("/owners/login");
     }
 });
 
-// Now protected — was previously reachable by anyone with no login at all.
-router.get('/admin', requireDb, ownerIsLoggedIn, function (req, res) {
-    let success = req.flash("success");
-    res.render("createproducts", { success });
+// Seller dashboard: only this seller's own products.
+router.get('/admin', requireDb, ownerIsLoggedIn, async function (req, res) {
+    let products = await productModel
+        .find({ seller: req.owner._id })
+        .select('-image')
+        .sort({ _id: -1 });
+
+    res.render("admin", {
+        owner: req.owner,
+        products,
+        categories: productModel.CATEGORIES,
+        success: req.flash("success"),
+        error: req.flash("error"),
+        area: 'seller',
+    });
 });
 
-router.get('/login', function (req, res) {
-    let error = req.flash("error");
-    res.render("owner-login", { error });
+// Add-product form (used to be at /owners/admin).
+router.get('/new', requireDb, ownerIsLoggedIn, function (req, res) {
+    res.render("createproducts", {
+        owner: req.owner,
+        categories: productModel.CATEGORIES,
+        success: req.flash("success"),
+        error: req.flash("error"),
+        area: 'seller',
+    });
 });
 
 router.get('/logout', function (req, res) {

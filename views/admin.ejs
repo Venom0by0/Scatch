@@ -1,113 +1,95 @@
 <%- include('./partials/header') %>
-    <div class="w-full h-screen flex items-start px-20 py-20">
-        <div class="w-[25%] flex h-screen flex-col items-start">
-            <div class="flex flex-col">
-                <a class="block w-fit mb-2" href="">All Products</a>
-                <a class="block w-fit mb-2" href="">Create new product</a>
-            </div>
+<% const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+   const onSale = products.filter(function (p) { return p.discount > 0; }).length; %>
+
+    <% if (success && success.length > 0) { %>
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-green-600 text-white shadow-lg">
+            <i class="ri-checkbox-circle-line text-lg"></i>
+            <span class="text-sm font-medium"><%= success[0] %></span>
         </div>
-        <div class="w-[75%] flex flex-col gap-5 h-screen">
-            <a class="text-red-500" href="">Delete all</a>
-            <div class="flex items-start gap-5">
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="flex items-start gap-5">
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="w-60 bg-red-500">
-                    <div class="w-full h-52 bg-yellow-500"></div>
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <div>
-                            <h3>Clinge Bag</h3>
-                            <h4>₹ 1200</h4>
-                        </div>
-                        <a class="w-7 h-7 flex items-center justify-center rounded-full bg-white" href="">
-                            <i class="ri-add-line"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+    <% } else if (error && error.length > 0) { %>
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-red-500 text-white shadow-lg">
+            <i class="ri-error-warning-line text-lg"></i>
+            <span class="text-sm font-medium"><%= error[0] %></span>
         </div>
-    </div>
+    <% } %>
+
+    <main class="min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-10 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="heading-font text-3xl font-bold text-zinc-900 dark:text-white"><%= owner.storename || 'Your store' %></h1>
+                    <p class="text-zinc-500 dark:text-zinc-400 mt-1">Welcome back, <%= owner.fullname %>. Manage the products you sell on Scatch.</p>
+                </div>
+                <a href="/owners/new" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-linear-to-r from-brand-500 to-brand-700 text-white font-semibold shadow-md shadow-brand-500/25 hover:shadow-lg transition-all">
+                    <i class="ri-add-line"></i> Add product
+                </a>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 mb-8">
+                <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 shadow-soft p-5">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">Products</p>
+                    <p class="heading-font text-3xl font-bold text-zinc-900 dark:text-white mt-1"><%= products.length %></p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 shadow-soft p-5">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">On sale</p>
+                    <p class="heading-font text-3xl font-bold text-zinc-900 dark:text-white mt-1"><%= onSale %></p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 shadow-soft p-5">
+                    <p class="text-sm text-zinc-500 dark:text-zinc-400">Categories</p>
+                    <p class="text-sm text-zinc-900 dark:text-white mt-2">
+                        <% categories.forEach(function (c, i) { %><%= i ? ' · ' : '' %><%= cap(c) %> <%= products.filter(function (p) { return p.category === c; }).length %><% }) %>
+                    </p>
+                </div>
+            </div>
+
+            <% if (products.length === 0) { %>
+                <div class="flex flex-col items-center justify-center py-20 px-6 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700">
+                    <span class="w-16 h-16 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 mb-4">
+                        <i class="ri-store-3-line text-3xl"></i>
+                    </span>
+                    <h3 class="text-lg font-semibold text-zinc-700 dark:text-zinc-300">You haven't listed anything yet</h3>
+                    <p class="text-zinc-500 dark:text-zinc-400 text-sm mt-1">Add your first pair and it shows up in the shop right away.</p>
+                    <a href="/owners/new" class="mt-4 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold transition-colors">Add your first product</a>
+                </div>
+            <% } else { %>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <% products.forEach(function (product) {
+                        const price = product.price || 0;
+                        const discount = product.discount || 0;
+                        const final = Math.round(price * (100 - discount) / 100);
+                    %>
+                        <article class="flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 shadow-soft">
+                            <div class="relative h-48 flex items-center justify-center" data-product-bg="<%= product.bgcolor || '#e4e4e7' %>">
+                                <img loading="lazy" class="h-40 w-full object-contain" src="/products/image/<%= product._id %>" alt="<%= product.name %>">
+                                <% if (discount > 0) { %>
+                                    <span class="absolute top-3 left-3 bg-white text-zinc-900 text-xs font-semibold px-2.5 py-1 rounded-full"><%= discount %>% off</span>
+                                <% } %>
+                            </div>
+                            <div class="p-5 flex flex-col gap-3 flex-1">
+                                <div class="min-w-0">
+                                    <h3 class="font-semibold text-zinc-900 dark:text-white truncate"><%= product.name %></h3>
+                                    <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5"><%= cap(product.category || 'shoes') %> · ₹ <%= final.toLocaleString('en-IN') %></p>
+                                </div>
+                                <form method="post" action="/products/delete/<%= product._id %>" class="mt-auto" onsubmit="return confirm('Delete this product? This cannot be undone.')">
+                                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/30 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
+                                        <i class="ri-delete-bin-line"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <script>
+        var toast = document.getElementById('toast');
+        if (toast) setTimeout(function () { toast.remove(); }, 3500);
+        document.querySelectorAll('[data-product-bg]').forEach(function (element) {
+            element.style.backgroundColor = element.dataset.productBg;
+        });
+    </script>
+
     <%- include('./partials/footer') %>
